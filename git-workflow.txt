@@ -1,0 +1,4 @@
+Git workflow helps developers manage project changes.
+Developers create branches to work on new features.
+Changes are reviewed brfore merging into the main branch.
+Commits maintain a history of project updates.
