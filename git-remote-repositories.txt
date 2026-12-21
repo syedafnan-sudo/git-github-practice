@@ -1,0 +1,4 @@
+A remote repository is hosted on a server such as GitHub.
+Git push uploads local commits to a remote repository.
+Git pull downloads and integrates remote changes.
+Remote repositories help developers collaborate from different locations.
