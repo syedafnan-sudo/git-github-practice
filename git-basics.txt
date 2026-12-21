@@ -1,0 +1,4 @@
+Git is a version control system.
+Git tracks changes in files.
+Git helps developers collaborate.
+GitHub hosts Git repositories online.
