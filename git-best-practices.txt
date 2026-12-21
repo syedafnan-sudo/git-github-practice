@@ -1,0 +1,5 @@
+Always write clear commit messages.
+Pull the latest changes before starting work.
+Use feature branches for new development.
+Review changes before merging into the main branch.
+Never commit passwords or sensitive information.
