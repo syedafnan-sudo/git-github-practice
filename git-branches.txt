@@ -1,0 +1,4 @@
+Git branches allow developers to work independently.
+The main branch contains stable project changes.
+Feature branches are used to develop new features.
+Branches help teams work without disturbing the main branch.
