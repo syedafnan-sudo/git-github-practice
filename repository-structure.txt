@@ -1,0 +1,4 @@
+A repository stores project files and their history.
+README files explain the purpose of a project.
+Source code files contain the application logic.
+Documentation helps developers understand the project.
