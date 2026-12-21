@@ -1,0 +1,4 @@
+The .gitignore file tells Git which files to ignore.
+It helps prevent unnecessary files from being tracked.
+Sensitive information should never be committed.
+Temporary files can be excluded from version control.
