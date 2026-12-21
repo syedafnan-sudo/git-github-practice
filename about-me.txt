@@ -1,0 +1,4 @@
+Name: Syed Afnan
+Role: Associate Software Engineer
+Learning: Git and GitHub
+Goal: Understood version control and collaboration.
