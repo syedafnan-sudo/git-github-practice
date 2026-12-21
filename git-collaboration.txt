@@ -1,0 +1,4 @@
+Git helps multiple developers work on the same project.
+Developers can share changes through remote repositories.
+Pull requests allow code review before merging.
+Good communication improves team collaboration.
