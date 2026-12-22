@@ -17,5 +17,5 @@ Learning Git and GitHub basics
 - Created a GitHub Issue.
 - Created a Jira task (KAN-5).
 - Linked the Jira task to the GitHub Issue.
-- 
+  
 
