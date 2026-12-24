@@ -1,0 +1,6 @@
+{
+    "app_name": "Python AI Data Processor",
+    "version": "1.0",
+    "input_file" : "data.json",
+    "log_file": "app.log"
+} 
