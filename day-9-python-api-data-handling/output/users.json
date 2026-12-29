@@ -1,0 +1,72 @@
+[
+    {
+        "id": 1,
+        "name": "Afnan",
+        "username": "afnan",
+        "email": "afnan@example.com",
+        "city": "Bengaluru"
+    },
+    {
+        "id": 2,
+        "name": "Vijay",
+        "username": "vijay",
+        "email": "vijay@example.com",
+        "city": "Mysuru"
+    },
+    {
+        "id": 3,
+        "name": "Kiran",
+        "username": "kiran",
+        "email": "kiran@example.com",
+        "city": "Mangaluru"
+    },
+    {
+        "id": 4,
+        "name": "Rohit",
+        "username": "rohit",
+        "email": "rohit@example.com",
+        "city": "Mumbai"
+    },
+    {
+        "id": 5,
+        "name": "Punith",
+        "username": "punith",
+        "email": "punith@example.com",
+        "city": "Pune"
+    },
+    {
+        "id": 6,
+        "name": "Rahul",
+        "username": "rahul",
+        "email": "rahul@example.com",
+        "city": "Chennai"
+    },
+    {
+        "id": 7,
+        "name": "Navadeep",
+        "username": "navadeep",
+        "email": "navadeep@example.com",
+        "city": "Hyderabad"
+    },
+    {
+        "id": 8,
+        "name": "Shreya",
+        "username": "shreya",
+        "email": "shreya@example.com",
+        "city": "Delhi"
+    },
+    {
+        "id": 9,
+        "name": "Kumar",
+        "username": "kumar",
+        "email": "kumar@example.com",
+        "city": "Bengaluru"
+    },
+    {
+        "id": 10,
+        "name": "Arun",
+        "username": "arun",
+        "email": "arun@example.com",
+        "city": "Kochi"
+    }
+]
