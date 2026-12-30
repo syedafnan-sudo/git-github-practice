@@ -9,6 +9,7 @@ from fastapi import HTTPException
 from src import main as app_module
 from src.main import (
     filter_users,
+    export_users,
     get_user,
     get_users,
     save_data,
@@ -112,6 +113,29 @@ class TestEndpoints(unittest.TestCase):
             with self.assertRaises(HTTPException) as ctx:
                 get_users(city=None, search=None, limit=None)
         self.assertEqual(ctx.exception.status_code, 502)
+
+
+class TestExport(unittest.TestCase):
+
+    def setUp(self):
+        raw = [{"id": i} for i in range(1, 11)]
+        patcher = patch.object(app_module, "fetch_users", return_value=raw)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_export_csv(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "users.csv"
+            with patch.object(app_module, "save_data", return_value=[target]) as save:
+                target.write_text("id\n", encoding="utf-8")
+                response = export_users("csv", city="Pune")
+            self.assertEqual(response.filename, "users.csv")
+            self.assertEqual(save.call_args.args[0][0]["name"], "Punith")
+
+    def test_export_rejects_bad_format(self):
+        with self.assertRaises(HTTPException) as ctx:
+            export_users("pdf", city=None)
+        self.assertEqual(ctx.exception.status_code, 400)
 
 
 class TestFetchUsers(unittest.TestCase):
