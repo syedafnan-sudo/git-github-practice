@@ -32,3 +32,28 @@ class Message(BaseModel):
 
 class Health(BaseModel):
     status: str
+
+
+class ViewerUser(BaseModel):
+    """Compact record for viewers: no contact details."""
+    id: int
+    name: str
+    city: str
+
+
+class WhoAmI(BaseModel):
+    role: str
+    can_access: list[str]
+
+
+class ActivitySnapshot(BaseModel):
+    since: str = Field(description="When counting started (server start), ISO time")
+    total: int
+    denied: int = Field(description="Requests rejected with 401 or 403")
+    by_interface: dict[str, int]
+    by_status: dict[str, int]
+
+
+class CacheRefresh(BaseModel):
+    refreshed: bool
+    users_loaded: int

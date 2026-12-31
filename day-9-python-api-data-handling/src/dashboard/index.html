@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Users Dashboard - Sign in</title>
+<style>/*COMMON_CSS*/</style>
+</head>
+<body>
+<div class="login-box">
+  <h1>Users Dashboard</h1>
+  <section class="card">
+    <form id="login" class="row">
+      <label for="key" class="muted">API key</label>
+      <input id="key" type="password" autocomplete="off" placeholder="Enter your API key" size="30">
+      <button class="primary" type="submit">Connect</button>
+    </form>
+    <p id="error" class="error" role="alert"></p>
+  </section>
+  <section class="card">
+    <h2 style="margin-bottom:10px">Each key opens its own dashboard</h2>
+    <ul class="role-list">
+      <li><strong>Viewer</strong><span class="muted">Summary, users by city, compact table</span></li>
+      <li><strong>Analyst</strong><span class="muted">Filters, full records, CSV and Excel export</span></li>
+      <li><strong>Admin</strong><span class="muted">API activity, all exports, data refresh</span></li>
+    </ul>
+  </section>
+</div>
+<script>/*COMMON_JS*/</script>
+<script>
+async function signIn(key) {
+  session.key = key;
+  try {
+    location.replace("/dashboard/" + (await currentRole()));
+  } catch (err) {
+    session.clear();
+    showError(err.message);
+  }
+}
+$("login").addEventListener("submit", (e) => { e.preventDefault(); signIn($("key").value.trim()); });
+if (session.key) signIn(session.key);
+</script>
+</body>
+</html>

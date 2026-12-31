@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viewer Dashboard</title>
+<style>/*COMMON_CSS*/</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Viewer Dashboard</h1>
+    <div class="row">
+      <span id="role" class="badge"></span>
+      <button id="signout" class="small" type="button">Sign out</button>
+      <button id="theme" class="small" type="button" aria-label="Toggle light and dark theme">Theme</button>
+    </div>
+  </header>
+  <p id="error" class="error" role="alert"></p>
+
+  <section class="tiles" aria-label="Summary">
+    <div class="card tile hero"><div class="label">Total users</div><div class="value" id="t-total">0</div></div>
+    <div class="card tile"><div class="label">Cities</div><div class="value" id="t-cities">0</div></div>
+    <div class="card tile"><div class="label">Top city</div><div class="value" id="t-top">-</div></div>
+  </section>
+
+  <section class="card" aria-label="Users by city">
+    <div class="card-head"><h2>Users by city</h2></div>
+    <div id="bars" class="bars" role="list"></div>
+  </section>
+
+  <section class="card" aria-label="Users table">
+    <div class="card-head"><h2>Users</h2></div>
+    <div class="table-wrap"><table id="table"><thead></thead><tbody></tbody></table></div>
+  </section>
+</div>
+<div id="tooltip" class="tooltip" role="tooltip"></div>
+<script>/*COMMON_JS*/</script>
+<script>
+(async () => {
+  const role = await guard("viewer");
+  if (!role) return;
+  setupChrome(role);
+  try {
+    const users = await (await api("/viewer/users")).json();
+    fillTiles(users);
+    renderBars($("bars"), cityRows(users), users.length, "user");
+    renderTable(users, [["id", "ID", true], ["name", "Name"], ["city", "City"]]);
+  } catch (err) { showError(err.message); }
+})();
+</script>
+</body>
+</html>

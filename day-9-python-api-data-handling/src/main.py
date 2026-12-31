@@ -1,25 +1,33 @@
-"""Day 9 entry point.
+"""Entry point.
 
-Project layout:
-    config.py     settings and constants
-    models.py     Pydantic response models
-    client.py     HTTP fetching with retries and cache
-    transform.py  transform / filter / summarize users
-    storage.py    save to JSON, CSV and Excel
-    api.py        FastAPI app and endpoints
-    cli.py        command-line interface
-
-Usage:
-    python -m src.main                      # fetch, transform and save all formats
-    python -m src.main --formats json csv   # save only selected formats
-    python -m src.main --city Pune          # filter by city before saving
-    uvicorn src.main:app --reload           # start the API
+    uvicorn src.main:app --reload     # start the API and dashboard
+    python -m src.main --help         # command-line interface
 """
 
 import sys
 
-from .api import app  # noqa: F401  (exposed for `uvicorn src.main:app`)
+from fastapi import FastAPI
+
+from . import activity, metadata
 from .cli import main
+from .routers import admin, analyst, auth, dashboard, public, viewer
+
+
+def create_app() -> FastAPI:
+    app = FastAPI(
+        title=metadata.TITLE,
+        description=metadata.DESCRIPTION,
+        version=metadata.VERSION,
+        openapi_tags=metadata.TAGS,
+        swagger_ui_parameters=metadata.SWAGGER_UI_PARAMETERS,
+    )
+    for module in (public, dashboard, auth, viewer, analyst, admin):
+        app.include_router(module.router)
+    activity.register(app)
+    return app
+
+
+app = create_app()
 
 if __name__ == "__main__":
     sys.exit(main())

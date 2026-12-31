@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Dashboard</title>
+<style>/*COMMON_CSS*/</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Admin Dashboard</h1>
+    <div class="row">
+      <span id="role" class="badge"></span>
+      <button id="signout" class="small" type="button">Sign out</button>
+      <button id="theme" class="small" type="button" aria-label="Toggle light and dark theme">Theme</button>
+    </div>
+  </header>
+  <p id="error" class="error" role="alert"></p>
+
+  <section class="tiles" aria-label="Summary">
+    <div class="card tile hero"><div class="label">Total users</div><div class="value" id="t-total">0</div></div>
+    <div class="card tile"><div class="label">API requests</div><div class="value" id="t-requests">0</div></div>
+    <div class="card tile"><div class="label">Denied (401/403)</div><div class="value" id="t-denied">0</div></div>
+  </section>
+
+  <div class="toolbar" aria-label="Filters">
+    <select id="f-city" aria-label="City"><option value="">All cities</option></select>
+    <input id="f-search" type="search" placeholder="Search name or username" aria-label="Search">
+    <span class="muted" id="f-count"></span>
+    <span class="spacer"></span>
+    <button type="button" id="refresh" class="small" title="Reload users from the source API">Refresh data</button>
+  </div>
+
+  <section class="card" aria-label="Users by city">
+    <div class="card-head"><h2>Users by city</h2></div>
+    <div id="bars" class="bars" role="list"></div>
+  </section>
+
+  <section class="card" aria-label="API activity">
+    <div class="card-head">
+      <h2>API requests by interface</h2>
+      <div class="row">
+        <span class="muted" id="a-note" title="Counts reset when the server restarts and update every 15 seconds"></span>
+        <button type="button" id="refresh-activity" class="small">Refresh</button>
+      </div>
+    </div>
+    <div id="a-bars" class="bars" role="list"></div>
+  </section>
+
+  <section class="card" aria-label="Users table">
+    <div class="card-head">
+      <h2>Users</h2>
+      <div class="row">
+        <span id="action-msg" class="muted"></span>
+        <button type="button" class="small" data-export="csv">CSV</button>
+        <button type="button" class="small" data-export="xlsx">Excel</button>
+        <button type="button" class="small" data-export="json">JSON</button>
+      </div>
+    </div>
+    <div class="table-wrap"><table id="table"><thead></thead><tbody></tbody></table></div>
+  </section>
+</div>
+<div id="tooltip" class="tooltip" role="tooltip"></div>
+<script>/*COMMON_JS*/</script>
+<script>
+(async () => {
+  const role = await guard("admin");
+  if (!role) return;
+  setupChrome(role);
+  let users = [];
+
+  function render() {
+    const shown = applyFilters(users);
+    $("t-total").textContent = shown.length;
+    showCount(shown.length, users.length);
+    renderBars($("bars"), cityRows(shown), shown.length, "user");
+    renderTable(shown, [["id", "ID", true], ["name", "Name"], ["username", "Username"], ["email", "Email"], ["city", "City"]]);
+  }
+
+  async function loadUsers() {
+    users = (await (await api("/admin/users")).json()).users;
+    fillCityFilter(users);
+    render();
+  }
+
+  async function loadActivity() {
+    try {
+      const a = await (await api("/admin/activity")).json();
+      $("t-requests").textContent = a.total;
+      $("t-denied").textContent = a.denied;
+      $("a-note").textContent = a.total + " requests";
+      const rows = Object.entries(a.by_interface).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]));
+      renderBars($("a-bars"), rows, a.total, "request");
+    } catch (err) { $("a-note").textContent = err.message; }
+  }
+
+  try { await loadUsers(); await loadActivity(); } catch (err) { showError(err.message); }
+
+  $("f-city").addEventListener("change", render);
+  $("f-search").addEventListener("input", render);
+  $("refresh-activity").addEventListener("click", loadActivity);
+  $("refresh").addEventListener("click", async () => {
+    try { await api("/admin/cache/refresh", { method: "POST" }); await loadUsers(); await loadActivity(); }
+    catch (err) { showError(err.message); }
+  });
+  document.querySelectorAll("[data-export]").forEach((b) =>
+    b.addEventListener("click", () => download("/admin/export/", b.dataset.export)));
+  setInterval(() => { if (!document.hidden) loadActivity(); }, 15000);
+})();
+</script>
+</body>
+</html>
