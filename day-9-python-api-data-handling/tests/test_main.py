@@ -263,13 +263,52 @@ class TestActivity(ApiTestCase):
 
 class TestFetchUsers(unittest.TestCase):
 
+    def setUp(self):
+        client_module._cache.update(data=None, fetched_at=0.0)
+        self.addCleanup(client_module._cache.update, data=None, fetched_at=0.0)
+
     def test_fetch_uses_cache(self):
         fake = MagicMock()
         fake.json.return_value = [{"id": 1}]
         with patch.object(client_module._session, "get", return_value=fake) as get:
-            client_module._cache.update(data=None, fetched_at=0.0)
             client_module.fetch_users(use_cache=True)
             client_module.fetch_users(use_cache=True)
+            self.assertEqual(get.call_count, 1)
+
+    def test_serves_stale_cache_when_upstream_fails(self):
+        client_module._cache.update(data=[{"id": 1}], fetched_at=-10_000.0)  # expired
+        with patch.object(client_module._session, "get",
+                          side_effect=requests.ConnectionError("down")):
+            self.assertEqual(client_module.fetch_users(use_cache=True), [{"id": 1}])
+
+    def test_raises_when_upstream_fails_and_nothing_cached(self):
+        with patch.object(client_module._session, "get",
+                          side_effect=requests.ConnectionError("down")):
+            with self.assertRaises(requests.ConnectionError):
+                client_module.fetch_users(use_cache=True)
+
+    def test_uncached_call_always_raises_on_failure(self):
+        client_module._cache.update(data=[{"id": 1}], fetched_at=-10_000.0)
+        with patch.object(client_module._session, "get",
+                          side_effect=requests.ConnectionError("down")):
+            with self.assertRaises(requests.ConnectionError):
+                client_module.fetch_users(use_cache=False)
+
+    def test_concurrent_cold_requests_share_one_fetch(self):
+        import threading
+        import time as _time
+
+        def slow_get(*args, **kwargs):
+            _time.sleep(0.2)
+            fake = MagicMock()
+            fake.json.return_value = [{"id": 1}]
+            return fake
+
+        with patch.object(client_module._session, "get", side_effect=slow_get) as get:
+            threads = [threading.Thread(target=client_module.fetch_users,
+                                        kwargs={"use_cache": True}) for _ in range(5)]
+            [t.start() for t in threads]
+            [t.join() for t in threads]
             self.assertEqual(get.call_count, 1)
 
 
