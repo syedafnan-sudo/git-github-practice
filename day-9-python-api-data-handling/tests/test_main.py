@@ -6,16 +6,11 @@ from unittest.mock import MagicMock, patch
 import requests
 from fastapi import HTTPException
 
-from src import main as app_module
-from src.main import (
-    filter_users,
-    export_users,
-    get_user,
-    get_users,
-    save_data,
-    summarize_users,
-    transform_users,
-)
+from src import api as api_module
+from src import client as client_module
+from src.api import export_users, get_user, get_users
+from src.storage import save_data
+from src.transform import filter_users, summarize_users, transform_users
 
 
 class TestUserTransformation(unittest.TestCase):
@@ -90,7 +85,7 @@ class TestEndpoints(unittest.TestCase):
 
     def setUp(self):
         raw = [{"id": i} for i in range(1, 11)]
-        patcher = patch.object(app_module, "fetch_users", return_value=raw)
+        patcher = patch.object(api_module, "fetch_users", return_value=raw)
         patcher.start()
         self.addCleanup(patcher.stop)
 
@@ -108,7 +103,7 @@ class TestEndpoints(unittest.TestCase):
         self.assertEqual(ctx.exception.status_code, 404)
 
     def test_upstream_failure_returns_502(self):
-        with patch.object(app_module, "fetch_users",
+        with patch.object(api_module, "fetch_users",
                           side_effect=requests.ConnectionError("down")):
             with self.assertRaises(HTTPException) as ctx:
                 get_users(city=None, search=None, limit=None)
@@ -119,14 +114,14 @@ class TestExport(unittest.TestCase):
 
     def setUp(self):
         raw = [{"id": i} for i in range(1, 11)]
-        patcher = patch.object(app_module, "fetch_users", return_value=raw)
+        patcher = patch.object(api_module, "fetch_users", return_value=raw)
         patcher.start()
         self.addCleanup(patcher.stop)
 
     def test_export_csv(self):
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "users.csv"
-            with patch.object(app_module, "save_data", return_value=[target]) as save:
+            with patch.object(api_module, "save_data", return_value=[target]) as save:
                 target.write_text("id\n", encoding="utf-8")
                 response = export_users("csv", city="Pune")
             self.assertEqual(response.filename, "users.csv")
@@ -143,10 +138,10 @@ class TestFetchUsers(unittest.TestCase):
     def test_fetch_uses_cache(self):
         fake = MagicMock()
         fake.json.return_value = [{"id": 1}]
-        with patch.object(app_module._session, "get", return_value=fake) as get:
-            app_module._cache.update(data=None, fetched_at=0.0)
-            app_module.fetch_users(use_cache=True)
-            app_module.fetch_users(use_cache=True)
+        with patch.object(client_module._session, "get", return_value=fake) as get:
+            client_module._cache.update(data=None, fetched_at=0.0)
+            client_module.fetch_users(use_cache=True)
+            client_module.fetch_users(use_cache=True)
             self.assertEqual(get.call_count, 1)
 
 

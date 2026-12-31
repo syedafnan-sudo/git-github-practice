@@ -14,10 +14,18 @@ with interactive documentation.
 
 ## Project structure
 ```
-src/main.py          Fetch, transform, save, FastAPI app and CLI
-tests/test_main.py   Unit tests
-output/              Generated users.json / users.csv / users.xlsx
-requirements.txt     Direct dependencies
+src/
+  main.py          Entry point (uvicorn src.main:app, python -m src.main)
+  config.py        Settings and constants
+  models.py        Pydantic response models
+  client.py        HTTP fetching with retries and cache
+  transform.py     Transform, filter and summarize users
+  storage.py       Save to JSON, CSV and Excel
+  api.py           FastAPI app and endpoints
+  cli.py           Command-line interface
+tests/test_main.py Unit tests
+output/            Generated users.json / users.csv / users.xlsx
+requirements.txt   Direct dependencies
 ```
 
 ## Setup
